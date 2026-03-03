@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Dashboard - Grocery Store</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Login Screen */
+        .login-container {
+            max-width: 400px;
+            margin: 100px auto;
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .login-container h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+        }
+
+        .error-message {
+            color: #e74c3c;
+            text-align: center;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .credentials-hint {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .credentials-hint strong {
+            color: #333;
+        }
+
+        /* Dashboard */
+        .dashboard {
+            display: none;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .dashboard-header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .dashboard-header h1 {
+            color: #333;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-badge {
+            padding: 8px 15px;
+            background: #667eea;
+            color: white;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .btn-logout {
+            padding: 10px 20px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .stat-card h3 {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .stat-icon {
+            float: right;
+            font-size: 40px;
+            opacity: 0.2;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+
+        .content-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .content-card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #f8f9fa;
+            color: #333;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .btn-action {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .btn-action:hover {
+            background: #5568d3;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div class="login-container" id="loginScreen">
+        <h1>🏪 Employee Login</h1>
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" required placeholder="admin@grocery.com">
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" required placeholder="Enter password">
+            </div>
+            <button type="submit" class="btn-login">Login</button>
+            <div class="error-message" id="errorMessage"></div>
+        </form>
+        <div class="credentials-hint">
+            <strong>Default Credentials:</strong><br>
+            Email: <code>admin@grocery.com</code><br>
+            Password: <code>admin123</code>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="dashboard" id="dashboardScreen">
+        <div class="dashboard-header">
+            <h1>📊 Employee Dashboard</h1>
+            <div class="user-info">
+                <span class="user-badge" id="employeeName">Employee</span>
+                <button class="btn-logout" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-icon">📦</span>
+                <h3>Total Products</h3>
+                <div class="stat-value" id="statProducts">0</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon">💰</span>
+                <h3>Inventory Value</h3>
+                <div class="stat-value" id="statInventory">$0</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon">🏪</span>
+                <h3>Active Stores</h3>
+                <div class="stat-value" id="statStores">0</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon">📈</span>
+                <h3>Categories</h3>
+                <div class="stat-value" id="statCategories">0</div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="content-card">
+                <h2>🔥 Top Products by Inventory</h2>
+                <table id="topProductsTable">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Quantity</th>
+                            <th>Price</th>
+                            <th>Value</th>
+                        </tr>
+                    </thead>
+                    <tbody id="topProductsBody">
+                        <tr><td colspan="4">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="content-card">
+                <h2>⚡ Quick Actions</h2>
+                <div class="actions">
+                    <button class="btn-action" onclick="window.open('/docs', '_blank')">
+                        API Docs
+                    </button>
+                </div>
+                <div class="actions">
+                    <button class="btn-action" onclick="runCustomerSimulation()">
+                        Run Customer Simulation
+                    </button>
+                </div>
+                <div class="actions">
+                    <button class="btn-action" onclick="runPricingAI()">
+                        Run Pricing AI
+                    </button>
+                </div>
+                <div id="simulationResults" style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 5px; display: none;">
+                    <h3>Simulation Results</h3>
+                    <div id="simulationOutput"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8000/api';
+        let authToken = null;
+
+        // Login Form Handler
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            try {
+                const response = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    authToken = data.access_token;
+                    document.getElementById('employeeName').textContent = 
+                        `${data.employee_name} (${data.role})`;
+                    
+                    // Hide login, show dashboard
+                    document.getElementById('loginScreen').style.display = 'none';
+                    document.getElementById('dashboardScreen').style.display = 'block';
+                    
+                    // Load dashboard data
+                    loadDashboard();
+                } else {
+                    showError('Invalid credentials');
+                }
+            } catch (error) {
+                showError('Login failed: ' + error.message);
+            }
+        });
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+
+        async function loadDashboard() {
+            try {
+                // Load dashboard stats
+                const dashResponse = await fetch(`${API_URL}/employee/dashboard`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                
+                if (dashResponse.ok) {
+                    const dashData = await dashResponse.json();
+                    const stats = dashData.stats;
+                    
+                    document.getElementById('statProducts').textContent = stats.total_products;
+                    document.getElementById('statInventory').textContent = 
+                        `$${stats.inventory_value.toFixed(2)}`;
+                    
+                    // Populate top products table
+                    const tbody = document.getElementById('topProductsBody');
+                    tbody.innerHTML = '';
+                    
+                    stats.top_products.forEach(product => {
+                        const row = tbody.insertRow();
+                        row.innerHTML = `
+                            <td>${product.name}</td>
+                            <td>${product.quantity}</td>
+                            <td>$${product.price.toFixed(2)}</td>
+                            <td>$${(product.quantity * product.price).toFixed(2)}</td>
+                        `;
+                    });
+                }
+                
+                // Load additional stats
+                const storesResponse = await fetch(`${API_URL}/stores`);
+                if (storesResponse.ok) {
+                    const storesData = await storesResponse.json();
+                    const stores = storesData.stores || storesData;
+                    document.getElementById('statStores').textContent = stores.length;
+                }
+                
+                const categoriesResponse = await fetch(`${API_URL}/categories`);
+                if (categoriesResponse.ok) {
+                    const categoriesData = await categoriesResponse.json();
+                    const categories = categoriesData.categories || categoriesData;
+                    document.getElementById('statCategories').textContent = categories.length;
+                }
+                
+            } catch (error) {
+                console.error('Failed to load dashboard:', error);
+            }
+        }
+
+        function logout() {
+            authToken = null;
+            document.getElementById('loginScreen').style.display = 'block';
+            document.getElementById('dashboardScreen').style.display = 'none';
+            document.getElementById('loginForm').reset();
+        }
+
+        async function runCustomerSimulation() {
+            const resultDiv = document.getElementById('simulationResults');
+            const outputDiv = document.getElementById('simulationOutput');
+            
+            resultDiv.style.display = 'block';
+            outputDiv.innerHTML = '<p>⏳ Running customer simulation (this may take a moment)...</p>';
+            
+            outputDiv.innerHTML = `
+                <p><strong>💡 To run customer simulation:</strong></p>
+                <pre>python3 CustomerAgent.py</pre>
+                <p>This will simulate 50 customers shopping for 7 days.</p>
+            `;
+        }
+
+        async function runPricingAI() {
+            const resultDiv = document.getElementById('simulationResults');
+            const outputDiv = document.getElementById('simulationOutput');
+            
+            resultDiv.style.display = 'block';
+            outputDiv.innerHTML = `
+                <p><strong>💡 To run pricing AI:</strong></p>
+                <pre>python3 test_pricing.py</pre>
+                <p>This will train the reinforcement learning model and show pricing recommendations.</p>
+            `;
+        }
+    </script>
+</body>
+</html>
